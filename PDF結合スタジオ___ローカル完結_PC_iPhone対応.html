@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PDF結合">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>PDF結合スタジオ — ローカル完結・PC/iPhone対応</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      /* Semantic Design Tokens (ui-ux-pro-max Light Mode, WCAG AA >= 4.5:1) */
+      --color-bg: #F8FAFC;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #F1F5F9;
+      --color-surface-hover: #E2E8F0;
+      --color-border: #E2E8F0;
+      --color-border-strong: #CBD5E1;
+      --color-fg: #0F172A;
+      --color-fg-secondary: #334155;
+      --color-muted-fg: #475569;
+      --color-primary: #1D4ED8;
+      --color-primary-hover: #1E40AF;
+      --color-on-primary: #FFFFFF;
+      --color-primary-soft: #EFF6FF;
+      --color-primary-border: #BFDBFE;
+      --color-destructive: #DC2626;
+      --color-destructive-hover: #B91C1C;
+      --color-on-destructive: #FFFFFF;
+      --color-destructive-soft: #FEF2F2;
+      --color-success: #047857;
+      --color-success-soft: #ECFDF5;
+      --color-ring: #2563EB;
+      --color-header-bg: rgba(255, 255, 255, 0.94);
+      --color-overlay: rgba(15, 23, 42, 0.56);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --dur-fast: 120ms;
+      --dur-base: 180ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --color-bg: #0B1120;
+      --color-surface: #111827;
+      --color-surface-subtle: #1E293B;
+      --color-surface-hover: #334155;
+      --color-border: #1F2937;
+      --color-border-strong: #334155;
+      --color-fg: #F8FAFC;
+      --color-fg-secondary: #CBD5E1;
+      --color-muted-fg: #94A3B8;
+      --color-primary: #3B82F6;
+      --color-primary-hover: #60A5FA;
+      --color-on-primary: #0B1120;
+      --color-primary-soft: rgba(59, 130, 246, 0.16);
+      --color-primary-border: rgba(96, 165, 250, 0.38);
+      --color-destructive: #F87171;
+      --color-destructive-hover: #EF4444;
+      --color-on-destructive: #0B1120;
+      --color-destructive-soft: rgba(248, 113, 113, 0.16);
+      --color-success: #34D399;
+      --color-success-soft: rgba(52, 211, 153, 0.14);
+      --color-ring: #60A5FA;
+      --color-header-bg: rgba(17, 24, 39, 0.92);
+      --color-overlay: rgba(2, 6, 23, 0.72);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-padding-bottom: 140px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: "Plus Jakarta Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Accessible Focus Rings (WCAG 2.2 AA) */
+    :focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 100;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--color-header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      padding-top: var(--safe-top);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--color-muted-fg);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--color-success-soft);
+      color: var(--color-success);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px calc(16px + var(--safe-right)) calc(132px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    }
+
+    /* Dropzone / Upload Bar */
+    .upload-zone {
+      background: var(--color-surface);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .upload-zone.compact {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .upload-zone.drag-over {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .upload-hero-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-zone.compact .upload-hero-icon,
+    .upload-zone.compact .upload-subtitle {
+      display: none;
+    }
+
+    .upload-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-fg);
+    }
+
+    .upload-zone.compact .upload-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-fg-secondary);
+    }
+
+    .upload-subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--color-muted-fg);
+    }
+
+    .upload-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Buttons (touch-action: manipulation, min 44px touch targets) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      opacity: 0.85;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-fg);
+      border-color: var(--color-border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--color-surface-subtle);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-fg-secondary);
+      border-color: transparent;
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--color-surface-subtle);
+      color: var(--color-fg);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--color-destructive);
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--color-destructive-soft);
+    }
+
+    .btn-destructive {
+      background: var(--color-destructive);
+      color: var(--color-on-destructive);
+    }
+
+    .btn-destructive:hover:not(:disabled) {
+      background: var(--color-destructive-hover);
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-subtle);
+      color: var(--color-fg-secondary);
+      border: 1px solid transparent;
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+      color: var(--color-fg);
+    }
+
+    .btn-icon.danger:hover:not(:disabled) {
+      background: var(--color-destructive-soft);
+      color: var(--color-destructive);
+    }
+
+    /* Workspace Toolbar */
+    .workspace {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .workspace.visible {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      background: var(--color-surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--color-fg-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .tab-btn.active {
+      background: var(--color-surface);
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-count {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--color-surface-subtle);
+      color: var(--color-muted-fg);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* File Mode List */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .file-card.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    .file-card.drag-target {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary-border);
+    }
+
+    .drag-handle {
+      color: var(--color-muted-fg);
+      cursor: grab;
+      padding: 6px 2px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .file-order-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--color-muted-fg);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Page Mode Grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+      gap: 14px;
+    }
+
+    .page-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .page-card.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    .page-card.drag-target {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary-border);
+    }
+
+    .page-card-head {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+
+    .page-num-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-fg);
+      flex-shrink: 0;
+    }
+
+    .page-source-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+
+    .page-thumb-btn {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      border: none;
+      background: var(--color-surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+
+    .page-thumb-btn img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      border-radius: 3px;
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .page-thumb-fallback {
+      width: 105px;
+      height: 148px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: 4px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--color-muted-fg);
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .rotation-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .page-card-controls {
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+
+    .page-ctrl-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: 8px;
+      background: var(--color-surface-subtle);
+      color: var(--color-fg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .page-ctrl-btn:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+      color: var(--color-fg);
+    }
+
+    .page-ctrl-btn.danger:hover:not(:disabled) {
+      background: var(--color-destructive-soft);
+      color: var(--color-destructive);
+    }
+
+    .page-ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .interleave-notice {
+      background: var(--color-primary-soft);
+      border: 1px solid var(--color-primary-border);
+      color: var(--color-fg);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .interleave-notice.visible {
+      display: flex;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--color-header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--color-border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding: 12px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      transform: translateY(100%);
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .bottom-bar.visible {
+      transform: translateY(0);
+    }
+
+    .bottom-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .output-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .output-stats {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-fg-secondary);
+      white-space: nowrap;
+    }
+
+    .filename-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 300px;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      min-height: 44px;
+    }
+
+    .filename-wrap:focus-within {
+      border-color: var(--color-ring);
+      background: var(--color-surface);
+      box-shadow: 0 0 0 3px var(--color-primary-soft);
+    }
+
+    .filename-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--color-fg);
+      outline: none;
+      min-width: 0;
+    }
+
+    .filename-ext {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-muted-fg);
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+
+    .output-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Progress Modal */
+    .progress-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--color-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .progress-overlay.visible {
+      display: flex;
+    }
+
+    .progress-modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .progress-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .progress-sub {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--color-muted-fg);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--color-surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--color-primary);
+      border-radius: 999px;
+      transition: width var(--dur-base) var(--ease-out);
+    }
+
+    /* Zoom Preview Modal */
+    .preview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: var(--color-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .preview-modal.visible {
+      display: flex;
+    }
+
+    .preview-dialog {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .preview-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-head-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-body {
+      flex: 1;
+      overflow: auto;
+      background: var(--color-surface-subtle);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+    }
+
+    .preview-body img {
+      max-width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-md);
+      border-radius: 4px;
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .preview-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Confirm Modal */
+    .confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: var(--color-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-modal.visible {
+      display: flex;
+    }
+
+    .confirm-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .confirm-box h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .confirm-box p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--color-fg-secondary);
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      right: calc(16px + var(--safe-right));
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--color-fg);
+      color: var(--color-bg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      max-width: 320px;
+      pointer-events: auto;
+      animation: toastIn var(--dur-base) var(--ease-out);
+    }
+
+    .toast.error {
+      background: var(--color-destructive);
+      color: var(--color-on-destructive);
+    }
+
+    .toast.success {
+      background: var(--color-success);
+      color: #FFFFFF;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Visually hidden inputs */
+    .sr-only-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Reduced Motion (WCAG / ui-ux-pro-max) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Mobile Responsive (iPhone-first ergonomics) */
+    @media (max-width: 640px) {
+      .privacy-pill span {
+        display: none;
+      }
+
+      .main-container {
+        padding: 14px calc(12px + var(--safe-right)) calc(168px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      }
+
+      .upload-zone {
+        padding: 22px 14px;
+      }
+
+      .upload-actions {
+        width: 100%;
+      }
+
+      .upload-actions .btn {
+        flex: 1;
+        min-width: 140px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .segmented-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tab-btn {
+        justify-content: center;
+      }
+
+      .toolbar-actions {
+        justify-content: space-between;
+      }
+
+      .file-card {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .drag-handle {
+        display: none;
+      }
+
+      .file-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .page-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .page-thumb-btn {
+        height: 164px;
+      }
+
+      .page-card-controls {
+        gap: 6px;
+        padding: 6px;
+      }
+
+      .bottom-bar-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .output-meta {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .filename-wrap {
+        max-width: none;
+      }
+
+      .output-buttons {
+        width: 100%;
+      }
+
+      .output-buttons .btn {
+        flex: 1;
+      }
+
+      .toast-container {
+        left: 12px;
+        right: 12px;
+      }
+
+      .toast {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">メインコンテンツへ移動</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PDF結合スタジオ</h1>
+          <p>結合・並び替え・回転・削除</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="privacy-pill" title="すべての処理はブラウザ内で完結し、PDFは外部サーバーへ送信されません">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>完全ローカル処理</span>
+        </div>
+        <button id="themeToggleBtn" type="button" class="btn btn-icon" aria-label="ダークモードとライトモードを切り替え" title="テーマ切替">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-container">
+    <input id="fileInput" class="sr-only-input" type="file" accept="application/pdf,.pdf" multiple>
+    <input id="folderInput" class="sr-only-input" type="file" webkitdirectory directory multiple>
+
+    <section id="uploadZone" class="upload-zone" aria-label="PDFの読み込み">
+      <div class="upload-hero-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <h2 id="uploadTitle" class="upload-title">結合・編集したいPDFを選択</h2>
+      <p id="uploadSubtitle" class="upload-subtitle">iPhoneは「ファイル」アプリから複数選択、PCはフォルダ選択やドラッグ＆ドロップに対応</p>
+      <div class="upload-actions">
+        <button id="selectFilesBtn" type="button" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span id="selectFilesLabel">PDFを選択</span>
+        </button>
+        <button id="selectFolderBtn" type="button" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>フォルダごと追加</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace" aria-label="編集ワークスペース">
+      <div class="toolbar">
+        <div class="segmented-tabs" role="tablist" aria-label="編集モード切替">
+          <button id="tabFileMode" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="fileListView">
+            <span>ファイル単位</span>
+            <span id="fileCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabPageMode" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="pageGridView">
+            <span>1ページ単位</span>
+            <span id="pageCountBadge" class="tab-count">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="sortAscBtn" type="button" class="btn btn-ghost" title="ファイル名昇順に並び替え">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/>
+              <path d="M3 17l3 3 3-3"/><path d="M6 18V4"/>
+            </svg>
+            <span>名前順</span>
+          </button>
+          <button id="rotateAllBtn" type="button" class="btn btn-ghost" title="すべてのページを右に90°回転">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>全ページ回転</span>
+          </button>
+          <button id="undoBtn" type="button" class="btn btn-ghost" disabled title="直前の操作を取り消す (Ctrl+Z)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7v6h6"/>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+            </svg>
+            <span>元に戻す</span>
+          </button>
+          <button id="clearAllBtn" type="button" class="btn btn-danger-ghost" title="すべてクリア">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            <span>全消去</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="interleaveNotice" class="interleave-notice" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>1ページ単位で複数PDFのページが混在して並んでいます。ここでファイルを移動すると、各PDFのページがファイルごとにまとまって移動します。</span>
+      </div>
+
+      <div id="fileListView" class="file-list" role="tabpanel" aria-labelledby="tabFileMode"></div>
+      <div id="pageGridView" class="page-grid" role="tabpanel" aria-labelledby="tabPageMode" style="display:none;"></div>
+    </section>
+  </main>
+
+  <footer id="bottomBar" class="bottom-bar" aria-label="PDF出力操作">
+    <div class="bottom-bar-inner">
+      <div class="output-meta">
+        <div id="outputStats" class="output-stats" aria-live="polite">0ファイル · 0ページ</div>
+        <div class="filename-wrap">
+          <label for="outputFilename" class="sr-only-input">保存ファイル名</label>
+          <input id="outputFilename" class="filename-input" type="text" value="結合済みPDF" placeholder="ファイル名を入力">
+          <span class="filename-ext" aria-hidden="true">.pdf</span>
+        </div>
+      </div>
+      <div class="output-buttons">
+        <button id="shareMergeBtn" type="button" class="btn btn-secondary" style="display:none;" title="iPhoneのファイルアプリに保存・共有">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span>ファイルに保存</span>
+        </button>
+        <button id="mergeDownloadBtn" type="button" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>PDFを結合して保存</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Progress Modal -->
+  <div id="progressOverlay" class="progress-overlay" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+    <div class="progress-modal">
+      <h3 id="progressTitle" class="progress-title">処理中...</h3>
+      <p id="progressSub" class="progress-sub">PDFを読み込んでいます</p>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Zoom Preview Modal -->
+  <div id="previewModal" class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="preview-dialog">
+      <div class="preview-head">
+        <div id="previewTitle" class="preview-head-title">ページプレビュー</div>
+        <button id="closePreviewBtn" type="button" class="btn btn-icon" aria-label="プレビューを閉じる">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="previewBody" class="preview-body"></div>
+      <div class="preview-foot">
+        <div style="display:flex;gap:8px;">
+          <button id="previewRotateLeftBtn" type="button" class="btn btn-secondary">左に90°</button>
+          <button id="previewRotateRightBtn" type="button" class="btn btn-secondary">右に90°</button>
+        </div>
+        <button id="previewDeleteBtn" type="button" class="btn btn-danger-ghost">このページを削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="confirmModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-box">
+      <h3 id="confirmTitle">すべてのPDFを消去しますか？</h3>
+      <p>読み込み済みのファイルと編集内容がすべてリセットされます。</p>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" type="button" class="btn btn-secondary">キャンセル</button>
+        <button id="confirmOkBtn" type="button" class="btn btn-destructive">すべて消去</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const THEME_STORAGE_KEY = 'pdf_merger_theme_v1';
+
+      // Accessible badge palette (high contrast in both light & dark modes)
+      const TAG_COLORS = [
+        { bg: '#DBEAFE', text: '#1E3A8A' },
+        { bg: '#DCFCE7', text: '#14532D' },
+        { bg: '#FEF3C7', text: '#78350F' },
+        { bg: '#F3E8FF', text: '#581C87' },
+        { bg: '#FFE4E6', text: '#881337' },
+        { bg: '#E0F2FE', text: '#0C4A6E' },
+        { bg: '#FFEDD5', text: '#7C2D12' },
+        { bg: '#E0E7FF', text: '#312E81' }
+      ];
+
+      const state = {
+        mode: 'file',
+        isBusy: false,
+        files: new Map(),
+        fileOrder: [],
+        pages: [],
+        history: [],
+        nextFileSeq: 1,
+        nextPageSeq: 1,
+        previewPageUid: null,
+        dragSource: null
+      };
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const canShareFiles = (() => {
+        try {
+          if (!navigator.share || !navigator.canShare) return false;
+          const testFile = new File(['test'], 'test.pdf', { type: 'application/pdf' });
+          return navigator.canShare({ files: [testFile] });
+        } catch (_) {
+          return false;
+        }
+      })();
+
+      const els = {
+        fileInput: document.getElementById('fileInput'),
+        folderInput: document.getElementById('folderInput'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIconSun: document.getElementById('themeIconSun'),
+        themeIconMoon: document.getElementById('themeIconMoon'),
+        uploadZone: document.getElementById('uploadZone'),
+        uploadTitle: document.getElementById('uploadTitle'),
+        uploadSubtitle: document.getElementById('uploadSubtitle'),
+        selectFilesBtn: document.getElementById('selectFilesBtn'),
+        selectFilesLabel: document.getElementById('selectFilesLabel'),
+        selectFolderBtn: document.getElementById('selectFolderBtn'),
+        workspace: document.getElementById('workspace'),
+        tabFileMode: document.getElementById('tabFileMode'),
+        tabPageMode: document.getElementById('tabPageMode'),
+        fileCountBadge: document.getElementById('fileCountBadge'),
+        pageCountBadge: document.getElementById('pageCountBadge'),
+        sortAscBtn: document.getElementById('sortAscBtn'),
+        rotateAllBtn: document.getElementById('rotateAllBtn'),
+        undoBtn: document.getElementById('undoBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        interleaveNotice: document.getElementById('interleaveNotice'),
+        fileListView: document.getElementById('fileListView'),
+        pageGridView: document.getElementById('pageGridView'),
+        bottomBar: document.getElementById('bottomBar'),
+        outputStats: document.getElementById('outputStats'),
+        outputFilename: document.getElementById('outputFilename'),
+        shareMergeBtn: document.getElementById('shareMergeBtn'),
+        mergeDownloadBtn: document.getElementById('mergeDownloadBtn'),
+        progressOverlay: document.getElementById('progressOverlay'),
+        progressTitle: document.getElementById('progressTitle'),
+        progressSub: document.getElementById('progressSub'),
+        progressFill: document.getElementById('progressFill'),
+        previewModal: document.getElementById('previewModal'),
+        previewTitle: document.getElementById('previewTitle'),
+        previewBody: document.getElementById('previewBody'),
+        closePreviewBtn: document.getElementById('closePreviewBtn'),
+        previewRotateLeftBtn: document.getElementById('previewRotateLeftBtn'),
+        previewRotateRightBtn: document.getElementById('previewRotateRightBtn'),
+        previewDeleteBtn: document.getElementById('previewDeleteBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // Theme Management
+      function applyTheme(theme) {
+        const resolved = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', resolved);
+        els.themeIconSun.style.display = resolved === 'dark' ? 'block' : 'none';
+        els.themeIconMoon.style.display = resolved === 'dark' ? 'none' : 'block';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', resolved === 'dark' ? '#111827' : '#FFFFFF');
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, resolved);
+        } catch (_) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(THEME_STORAGE_KEY);
+        } catch (_) {}
+        if (saved === 'dark' || saved === 'light') {
+          applyTheme(saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyTheme('dark');
+        } else {
+          applyTheme('light');
+        }
+      }
+
+      function initPlatformUI() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        els.outputFilename.value = `結合済み_${yyyy}${mm}${dd}`;
+
+        if (isIOS) {
+          els.selectFilesLabel.textContent = '「ファイル」からPDFを選択';
+          els.selectFolderBtn.style.display = 'none';
+          els.uploadSubtitle.textContent = 'iPhoneの「ファイル」アプリが開きます（複数のPDFをまとめて選択できます）';
+        }
+        if (isIOS && canShareFiles) {
+          els.shareMergeBtn.style.display = 'inline-flex';
+          els.mergeDownloadBtn.querySelector('span').textContent = 'ダウンロード';
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const div = document.createElement('div');
+        div.className = `toast ${type}`;
+        div.textContent = message;
+        els.toastContainer.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => div.remove(), 220);
+        }, 3000);
+      }
+
+      function setBusy(busy) {
+        state.isBusy = busy;
+        els.selectFilesBtn.disabled = busy;
+        els.selectFolderBtn.disabled = busy;
+        els.mergeDownloadBtn.disabled = busy;
+        els.shareMergeBtn.disabled = busy;
+      }
+
+      function showProgress(title, sub, percent) {
+        const clamped = Math.max(0, Math.min(100, percent));
+        els.progressTitle.textContent = title;
+        els.progressSub.textContent = sub;
+        els.progressFill.style.width = `${clamped}%`;
+        const track = els.progressFill.parentElement;
+        if (track) track.setAttribute('aria-valuenow', String(clamped));
+        els.progressOverlay.classList.add('visible');
+      }
+
+      function hideProgress() {
+        els.progressOverlay.classList.remove('visible');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function pushHistory() {
+        const snapshot = {
+          fileOrder: [...state.fileOrder],
+          pages: state.pages.map(p => ({ ...p }))
+        };
+        state.history.push(snapshot);
+        if (state.history.length > 30) state.history.shift();
+        els.undoBtn.disabled = state.history.length === 0;
+      }
+
+      function undo() {
+        if (state.history.length === 0) return;
+        const prev = state.history.pop();
+        state.fileOrder = prev.fileOrder;
+        state.pages = prev.pages;
+        els.undoBtn.disabled = state.history.length === 0;
+        render();
+        showToast('直前の操作を元に戻しました');
+      }
+
+      function arePagesInterleaved() {
+        const seen = new Set();
+        let lastFileId = null;
+        for (const p of state.pages) {
+          if (p.fileId !== lastFileId) {
+            if (seen.has(p.fileId)) return true;
+            seen.add(p.fileId);
+            lastFileId = p.fileId;
+          }
+        }
+        return false;
+      }
+
+      function getActiveFileIds() {
+        const activeSet = new Set(state.pages.map(p => p.fileId));
+        return state.fileOrder.filter(id => activeSet.has(id));
+      }
+
+      async function handleIncomingFiles(fileList) {
+        if (state.isBusy || !fileList || fileList.length === 0) return;
+        const pdfFiles = Array.from(fileList)
+          .filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))
+          .sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
+
+        if (pdfFiles.length === 0) {
+          showToast('PDFファイルが見つかりませんでした', 'error');
+          return;
+        }
+
+        if (!window.PDFLib) {
+          showToast('PDFライブラリの読み込みに失敗しました。通信状態を確認してください。', 'error');
+          return;
+        }
+
+        setBusy(true);
+        pushHistory();
+        showProgress('PDFを読み込み中', `0 / ${pdfFiles.length} ファイル`, 5);
+
+        let loadedCount = 0;
+        const failedNames = [];
+        const newlyAddedPages = [];
+
+        for (let i = 0; i < pdfFiles.length; i++) {
+          const file = pdfFiles[i];
+          const pct = Math.round(((i + 0.5) / pdfFiles.length) * 85) + 5;
+          showProgress('PDFを読み込み中', `${file.name} (${i + 1} / ${pdfFiles.length})`, pct);
+
+          try {
+            const arrayBuffer = await file.arrayBuffer();
+            const bytes = new Uint8Array(arrayBuffer);
+            const pdfLibDoc = await window.PDFLib.PDFDocument.load(bytes, { ignoreEncryption: false });
+            const totalPages = pdfLibDoc.getPageCount();
+
+            let pdfjsDoc = null;
+            if (window.pdfjsLib) {
+              try {
+                const copyForJs = bytes.slice();
+                pdfjsDoc = await window.pdfjsLib.getDocument({ data: copyForJs }).promise;
+              } catch (_) {
+                pdfjsDoc = null;
+              }
+            }
+
+            const fileId = `f_${state.nextFileSeq++}`;
+            const color = TAG_COLORS[(state.nextFileSeq - 2) % TAG_COLORS.length];
+
+            state.files.set(fileId, {
+              id: fileId,
+              name: file.name,
+              size: file.size,
+              bytes,
+              totalPages,
+              color,
+              pdfjsDoc
+            });
+            state.fileOrder.push(fileId);
+
+            for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+              const pageObj = {
+                uid: `p_${state.nextPageSeq++}`,
+                fileId,
+                originalPageIndex: pIdx,
+                rotation: 0,
+                thumbUrl: null
+              };
+              state.pages.push(pageObj);
+              newlyAddedPages.push(pageObj);
+            }
+            loadedCount++;
+          } catch (_) {
+            failedNames.push(file.name);
+          }
+        }
+
+        hideProgress();
+        setBusy(false);
+        render();
+
+        if (loadedCount > 0) {
+          showToast(`${loadedCount}件のPDFを読み込みました`, 'success');
+          renderThumbnailsAsync(newlyAddedPages);
+        }
+        if (failedNames.length > 0) {
+          showToast(`読み込み不可（パスワード保護など）: ${failedNames.join(', ')}`, 'error');
+        }
+      }
+
+      async function renderThumbnailsAsync(pageItems) {
+        for (const item of pageItems) {
+          const fileEntry = state.files.get(item.fileId);
+          if (!fileEntry || !fileEntry.pdfjsDoc || item.thumbUrl) continue;
+          try {
+            const page = await fileEntry.pdfjsDoc.getPage(item.originalPageIndex + 1);
+            const baseViewport = page.getViewport({ scale: 1 });
+            const scale = Math.min(1.5, 260 / Math.max(baseViewport.width, 1));
+            const viewport = page.getViewport({ scale });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            item.thumbUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+            const imgEl = document.querySelector(`img[data-thumb-uid="${item.uid}"]`);
+            if (imgEl) {
+              imgEl.src = item.thumbUrl;
+            } else if (state.mode === 'page') {
+              const wrap = document.querySelector(`[data-thumb-wrap="${item.uid}"]`);
+              if (wrap) {
+                wrap.innerHTML = `<img src="${item.thumbUrl}" data-thumb-uid="${item.uid}" alt="ページプレビュー" style="transform:rotate(${item.rotation}deg)">` +
+                  (item.rotation !== 0 ? `<span class="rotation-badge">${item.rotation}°</span>` : '');
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      async function renderHighResPreview(pageItem) {
+        const fileEntry = state.files.get(pageItem.fileId);
+        if (!fileEntry) return;
+        els.previewTitle.textContent = `${fileEntry.name} — 元ページ ${pageItem.originalPageIndex + 1}`;
+        els.previewBody.innerHTML = '<div style="color:var(--color-muted-fg);font-size:14px;">プレビューを描画中...</div>';
+
+        if (fileEntry.pdfjsDoc) {
+          try {
+            const page = await fileEntry.pdfjsDoc.getPage(pageItem.originalPageIndex + 1);
+            const baseViewport = page.getViewport({ scale: 1 });
+            const scale = Math.min(2.0, 760 / Math.max(baseViewport.width, 1));
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const url = canvas.toDataURL('image/png');
+            els.previewBody.innerHTML = `<img id="previewModalImg" src="${url}" alt="拡大プレビュー" style="transform:rotate(${pageItem.rotation}deg)">`;
+            return;
+          } catch (_) {}
+        }
+        if (pageItem.thumbUrl) {
+          els.previewBody.innerHTML = `<img id="previewModalImg" src="${pageItem.thumbUrl}" alt="拡大プレビュー" style="transform:rotate(${pageItem.rotation}deg)">`;
+        } else {
+          els.previewBody.innerHTML = `<div class="page-thumb-fallback" style="transform:rotate(${pageItem.rotation}deg)"><span>P.${pageItem.originalPageIndex + 1}</span><span>${pageItem.rotation}°</span></div>`;
+        }
+      }
+
+      function rebuildPagesFromFileOrder(orderedFileIds) {
+        const grouped = new Map();
+        for (const id of orderedFileIds) grouped.set(id, []);
+        for (const p of state.pages) {
+          if (grouped.has(p.fileId)) grouped.get(p.fileId).push(p);
+        }
+        state.fileOrder = [...orderedFileIds];
+        state.pages = orderedFileIds.flatMap(id => grouped.get(id) || []);
+      }
+
+      function moveFileBlock(fileIndex, direction) {
+        const activeIds = getActiveFileIds();
+        const targetIndex = fileIndex + direction;
+        if (targetIndex < 0 || targetIndex >= activeIds.length) return;
+        pushHistory();
+        const [movedId] = activeIds.splice(fileIndex, 1);
+        activeIds.splice(targetIndex, 0, movedId);
+        rebuildPagesFromFileOrder(activeIds);
+        render();
+      }
+
+      function reorderFileBlock(fromIndex, toIndex) {
+        if (fromIndex === toIndex) return;
+        const activeIds = getActiveFileIds();
+        if (fromIndex < 0 || toIndex < 0 || fromIndex >= activeIds.length || toIndex >= activeIds.length) return;
+        pushHistory();
+        const [movedId] = activeIds.splice(fromIndex, 1);
+        activeIds.splice(toIndex, 0, movedId);
+        rebuildPagesFromFileOrder(activeIds);
+        render();
+      }
+
+      function rotateFilePages(fileId, delta) {
+        pushHistory();
+        for (const p of state.pages) {
+          if (p.fileId === fileId) p.rotation = (p.rotation + delta + 360) % 360;
+        }
+        render();
+      }
+
+      function deleteFile(fileId) {
+        pushHistory();
+        state.pages = state.pages.filter(p => p.fileId !== fileId);
+        state.fileOrder = state.fileOrder.filter(id => id !== fileId);
+        render();
+        showToast('PDFを削除しました（「元に戻す」で復元できます）');
+      }
+
+      function sortFilesByName() {
+        const activeIds = getActiveFileIds();
+        if (activeIds.length < 2) return;
+        pushHistory();
+        activeIds.sort((a, b) => {
+          const fa = state.files.get(a);
+          const fb = state.files.get(b);
+          return (fa ? fa.name : '').localeCompare(fb ? fb.name : '', 'ja', { numeric: true });
+        });
+        rebuildPagesFromFileOrder(activeIds);
+        render();
+        showToast('ファイル名順（昇順）に並び替えました');
+      }
+
+      function movePage(pageIndex, direction) {
+        const targetIndex = pageIndex + direction;
+        if (targetIndex < 0 || targetIndex >= state.pages.length) return;
+        pushHistory();
+        const [item] = state.pages.splice(pageIndex, 1);
+        state.pages.splice(targetIndex, 0, item);
+        render();
+      }
+
+      function reorderPage(fromIndex, toIndex) {
+        if (fromIndex === toIndex) return;
+        if (fromIndex < 0 || toIndex < 0 || fromIndex >= state.pages.length || toIndex >= state.pages.length) return;
+        pushHistory();
+        const [item] = state.pages.splice(fromIndex, 1);
+        state.pages.splice(toIndex, 0, item);
+        render();
+      }
+
+      function rotatePage(uid, delta) {
+        const p = state.pages.find(x => x.uid === uid);
+        if (!p) return;
+        pushHistory();
+        p.rotation = (p.rotation + delta + 360) % 360;
+        render();
+        if (state.previewPageUid === uid) {
+          const img = document.getElementById('previewModalImg');
+          if (img) img.style.transform = `rotate(${p.rotation}deg)`;
+        }
+      }
+
+      function deletePage(uid) {
+        pushHistory();
+        state.pages = state.pages.filter(p => p.uid !== uid);
+        if (state.previewPageUid === uid) closePreviewModal();
+        render();
+        showToast('ページを削除しました（「元に戻す」で復元できます）');
+      }
+
+      function rotateAllPages() {
+        if (state.pages.length === 0) return;
+        pushHistory();
+        for (const p of state.pages) p.rotation = (p.rotation + 90) % 360;
+        render();
+        showToast('すべてのページを右に90°回転しました');
+      }
+
+      function clearAll() {
+        state.files.clear();
+        state.fileOrder = [];
+        state.pages = [];
+        state.history = [];
+        els.undoBtn.disabled = true;
+        render();
+        showToast('すべてのデータを消去しました');
+      }
+
+      function openPreviewModal(uid) {
+        const pageItem = state.pages.find(p => p.uid === uid);
+        if (!pageItem) return;
+        state.previewPageUid = uid;
+        els.previewModal.classList.add('visible');
+        renderHighResPreview(pageItem);
+        els.closePreviewBtn.focus();
+      }
+
+      function closePreviewModal() {
+        state.previewPageUid = null;
+        els.previewModal.classList.remove('visible');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        const activeFileIds = getActiveFileIds();
+        const hasContent = state.pages.length > 0;
+
+        els.uploadZone.classList.toggle('compact', hasContent);
+        els.uploadTitle.textContent = hasContent ? 'さらにPDFを追加' : '結合・編集したいPDFを選択';
+        els.workspace.classList.toggle('visible', hasContent);
+        els.bottomBar.classList.toggle('visible', hasContent);
+
+        els.fileCountBadge.textContent = String(activeFileIds.length);
+        els.pageCountBadge.textContent = String(state.pages.length);
+        els.outputStats.textContent = `${activeFileIds.length}ファイル · 合計${state.pages.length}ページ`;
+        els.undoBtn.disabled = state.history.length === 0;
+        els.sortAscBtn.style.display = state.mode === 'file' ? 'inline-flex' : 'none';
+
+        els.tabFileMode.classList.toggle('active', state.mode === 'file');
+        els.tabFileMode.setAttribute('aria-selected', state.mode === 'file' ? 'true' : 'false');
+        els.tabPageMode.classList.toggle('active', state.mode === 'page');
+        els.tabPageMode.setAttribute('aria-selected', state.mode === 'page' ? 'true' : 'false');
+
+        const interleaved = hasContent && state.mode === 'file' && arePagesInterleaved();
+        els.interleaveNotice.classList.toggle('visible', interleaved);
+
+        if (state.mode === 'file') {
+          els.fileListView.style.display = 'flex';
+          els.pageGridView.style.display = 'none';
+          renderFileList(activeFileIds);
+        } else {
+          els.fileListView.style.display = 'none';
+          els.pageGridView.style.display = 'grid';
+          renderPageGrid();
+        }
+      }
+
+      function renderFileList(activeFileIds) {
+        els.fileListView.innerHTML = '';
+        activeFileIds.forEach((fileId, idx) => {
+          const f = state.files.get(fileId);
+          if (!f) return;
+          const activePages = state.pages.filter(p => p.fileId === fileId);
+          const rotatedCount = activePages.filter(p => p.rotation !== 0).length;
+
+          const card = document.createElement('div');
+          card.className = 'file-card';
+          card.draggable = true;
+          card.dataset.fileIndex = String(idx);
+
+          card.innerHTML = `
+            <div class="drag-handle" title="ドラッグして並び替え" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="6" r="1.5" fill="currentColor"/>
+                <circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/>
+                <circle cx="9" cy="18" r="1.5" fill="currentColor"/><circle cx="15" cy="18" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="file-order-badge" style="background:${f.color.bg};color:${f.color.text};">${idx + 1}</div>
+            <div class="file-info">
+              <div class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+              <div class="file-meta">
+                <span>${activePages.length} / ${f.totalPages} ページ</span>
+                <span aria-hidden="true">·</span>
+                <span>${formatBytes(f.size)}</span>
+                ${rotatedCount > 0 ? `<span>· 回転あり</span>` : ''}
+              </div>
+            </div>
+            <div class="file-actions">
+              <button type="button" class="btn btn-icon" data-action="up" ${idx === 0 ? 'disabled' : ''} title="上へ移動" aria-label="${escapeHtml(f.name)} を上へ移動">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+              </button>
+              <button type="button" class="btn btn-icon" data-action="down" ${idx === activeFileIds.length - 1 ? 'disabled' : ''} title="下へ移動" aria-label="${escapeHtml(f.name)} を下へ移動">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <button type="button" class="btn btn-icon" data-action="rotate" title="このPDFを90°右回転" aria-label="${escapeHtml(f.name)} を90度右回転">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              </button>
+              <button type="button" class="btn btn-icon danger" data-action="delete" title="このPDFを削除" aria-label="${escapeHtml(f.name)} を削除">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          `;
+
+          card.querySelector('[data-action="up"]').addEventListener('click', () => moveFileBlock(idx, -1));
+          card.querySelector('[data-action="down"]').addEventListener('click', () => moveFileBlock(idx, 1));
+          card.querySelector('[data-action="rotate"]').addEventListener('click', () => rotateFilePages(fileId, 90));
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteFile(fileId));
+
+          card.addEventListener('dragstart', e => {
+            state.dragSource = { type: 'file', index: idx };
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            state.dragSource = null;
+            document.querySelectorAll('.file-card.drag-target').forEach(el => el.classList.remove('drag-target'));
+          });
+          card.addEventListener('dragover', e => {
+            if (!state.dragSource || state.dragSource.type !== 'file') return;
+            e.preventDefault();
+            card.classList.add('drag-target');
+          });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-target'));
+          card.addEventListener('drop', e => {
+            if (!state.dragSource || state.dragSource.type !== 'file') return;
+            e.preventDefault();
+            card.classList.remove('drag-target');
+            reorderFileBlock(state.dragSource.index, idx);
+          });
+
+          els.fileListView.appendChild(card);
+        });
+      }
+
+      function renderPageGrid() {
+        els.pageGridView.innerHTML = '';
+        state.pages.forEach((p, idx) => {
+          const f = state.files.get(p.fileId);
+          if (!f) return;
+
+          const card = document.createElement('div');
+          card.className = 'page-card';
+          card.draggable = true;
+          card.dataset.pageIndex = String(idx);
+
+          const shortName = f.name.replace(/\.pdf$/i, '');
+          const thumbHtml = p.thumbUrl
+            ? `<img src="${p.thumbUrl}" data-thumb-uid="${p.uid}" alt="${escapeHtml(f.name)} の ${p.originalPageIndex + 1} ページ目" style="transform:rotate(${p.rotation}deg)">`
+            : `<div class="page-thumb-fallback" style="transform:rotate(${p.rotation}deg)">
+                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                 <span>P.${p.originalPageIndex + 1}</span>
+               </div>`;
+
+          card.innerHTML = `
+            <div class="page-card-head">
+              <span class="page-num-pill">#${idx + 1}</span>
+              <span class="page-source-tag" style="background:${f.color.bg};color:${f.color.text};" title="${escapeHtml(f.name)} (P.${p.originalPageIndex + 1})">${escapeHtml(shortName)} · P${p.originalPageIndex + 1}</span>
+            </div>
+            <button type="button" class="page-thumb-btn" data-thumb-wrap="${p.uid}" aria-label="ページ ${idx + 1} を拡大プレビュー">
+              ${thumbHtml}
+              ${p.rotation !== 0 ? `<span class="rotation-badge">${p.rotation}°</span>` : ''}
+            </button>
+            <div class="page-card-controls">
+              <button type="button" class="page-ctrl-btn" data-action="prev" ${idx === 0 ? 'disabled' : ''} title="前へ移動" aria-label="ページ ${idx + 1} を前へ移動">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" class="page-ctrl-btn" data-action="next" ${idx === state.pages.length - 1 ? 'disabled' : ''} title="後ろへ移動" aria-label="ページ ${idx + 1} を後ろへ移動">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button type="button" class="page-ctrl-btn" data-action="rotate" title="90°右回転" aria-label="ページ ${idx + 1} を90度右回転">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              </button>
+              <button type="button" class="page-ctrl-btn danger" data-action="delete" title="このページを削除" aria-label="ページ ${idx + 1} を削除">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          `;
+
+          card.querySelector('.page-thumb-btn').addEventListener('click', () => openPreviewModal(p.uid));
+          card.querySelector('[data-action="prev"]').addEventListener('click', () => movePage(idx, -1));
+          card.querySelector('[data-action="next"]').addEventListener('click', () => movePage(idx, 1));
+          card.querySelector('[data-action="rotate"]').addEventListener('click', () => rotatePage(p.uid, 90));
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => deletePage(p.uid));
+
+          card.addEventListener('dragstart', e => {
+            state.dragSource = { type: 'page', index: idx };
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            state.dragSource = null;
+            document.querySelectorAll('.page-card.drag-target').forEach(el => el.classList.remove('drag-target'));
+          });
+          card.addEventListener('dragover', e => {
+            if (!state.dragSource || state.dragSource.type !== 'page') return;
+            e.preventDefault();
+            card.classList.add('drag-target');
+          });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-target'));
+          card.addEventListener('drop', e => {
+            if (!state.dragSource || state.dragSource.type !== 'page') return;
+            e.preventDefault();
+            card.classList.remove('drag-target');
+            reorderPage(state.dragSource.index, idx);
+          });
+
+          els.pageGridView.appendChild(card);
+        });
+      }
+
+      async function buildMergedPdfBytes() {
+        const { PDFDocument, degrees } = window.PDFLib;
+        const mergedPdf = await PDFDocument.create();
+        const loadedDocs = new Map();
+
+        const neededFileIds = [...new Set(state.pages.map(p => p.fileId))];
+        for (let i = 0; i < neededFileIds.length; i++) {
+          const fileId = neededFileIds[i];
+          const entry = state.files.get(fileId);
+          showProgress('PDFを結合中', `ソースを読み込み中 (${i + 1} / ${neededFileIds.length})`, Math.round((i / neededFileIds.length) * 35) + 5);
+          const doc = await PDFDocument.load(entry.bytes);
+          loadedDocs.set(fileId, doc);
+        }
+
+        const total = state.pages.length;
+        for (let i = 0; i < total; i++) {
+          const item = state.pages[i];
+          if (i % 4 === 0 || i === total - 1) {
+            showProgress('PDFを結合中', `ページ処理中 (${i + 1} / ${total})`, 40 + Math.round(((i + 1) / total) * 50));
+          }
+          const srcDoc = loadedDocs.get(item.fileId);
+          const [copiedPage] = await mergedPdf.copyPages(srcDoc, [item.originalPageIndex]);
+          if (item.rotation !== 0) {
+            const currentAngle = copiedPage.getRotation().angle || 0;
+            copiedPage.setRotation(degrees((currentAngle + item.rotation) % 360));
+          }
+          mergedPdf.addPage(copiedPage);
+        }
+
+        showProgress('PDFを書き出し中', '最終ファイルを生成しています...', 95);
+        return await mergedPdf.save();
+      }
+
+      function getCleanOutputFilename() {
+        const raw = (els.outputFilename.value || '結合済みPDF').trim().replace(/[\\/:*?"<>|]/g, '_');
+        return raw.toLowerCase().endsWith('.pdf') ? raw : `${raw}.pdf`;
+      }
+
+      async function exportMergedPdf(preferShare) {
+        if (state.isBusy) return;
+        if (state.pages.length === 0) {
+          showToast('結合するページがありません', 'error');
+          return;
+        }
+        setBusy(true);
+        try {
+          const mergedBytes = await buildMergedPdfBytes();
+          const filename = getCleanOutputFilename();
+          const blob = new Blob([mergedBytes], { type: 'application/pdf' });
+          hideProgress();
+          setBusy(false);
+
+          if (preferShare && canShareFiles) {
+            const file = new File([blob], filename, { type: 'application/pdf' });
+            try {
+              await navigator.share({ files: [file], title: filename });
+              showToast('共有シートを開きました（「"ファイル"に保存」を選択）', 'success');
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          showToast(`「${filename}」を保存しました`, 'success');
+        } catch (_) {
+          hideProgress();
+          setBusy(false);
+          showToast('PDFの結合に失敗しました。破損しているファイルがないか確認してください。', 'error');
+        }
+      }
+
+      // Event Listeners
+      els.themeToggleBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      els.selectFilesBtn.addEventListener('click', () => {
+        els.fileInput.value = '';
+        els.fileInput.click();
+      });
+
+      els.selectFolderBtn.addEventListener('click', () => {
+        els.folderInput.value = '';
+        els.folderInput.click();
+      });
+
+      els.fileInput.addEventListener('change', e => handleIncomingFiles(e.target.files));
+      els.folderInput.addEventListener('change', e => handleIncomingFiles(e.target.files));
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        els.uploadZone.addEventListener(evtName, e => {
+          if (state.dragSource) return;
+          e.preventDefault();
+          els.uploadZone.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        els.uploadZone.addEventListener(evtName, e => {
+          if (state.dragSource) return;
+          e.preventDefault();
+          els.uploadZone.classList.remove('drag-over');
+        });
+      });
+
+      els.uploadZone.addEventListener('drop', e => {
+        if (state.dragSource) return;
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) handleIncomingFiles(files);
+      });
+
+      els.tabFileMode.addEventListener('click', () => {
+        state.mode = 'file';
+        render();
+      });
+
+      els.tabPageMode.addEventListener('click', () => {
+        state.mode = 'page';
+        render();
+      });
+
+      els.sortAscBtn.addEventListener('click', sortFilesByName);
+      els.rotateAllBtn.addEventListener('click', rotateAllPages);
+      els.undoBtn.addEventListener('click', undo);
+
+      els.clearAllBtn.addEventListener('click', () => {
+        if (state.pages.length === 0) return;
+        els.confirmModal.classList.add('visible');
+        els.confirmCancelBtn.focus();
+      });
+
+      els.confirmCancelBtn.addEventListener('click', () => els.confirmModal.classList.remove('visible'));
+      els.confirmOkBtn.addEventListener('click', () => {
+        els.confirmModal.classList.remove('visible');
+        clearAll();
+      });
+
+      els.closePreviewBtn.addEventListener('click', closePreviewModal);
+      els.previewModal.addEventListener('click', e => {
+        if (e.target === els.previewModal) closePreviewModal();
+      });
+      els.previewRotateLeftBtn.addEventListener('click', () => {
+        if (state.previewPageUid) rotatePage(state.previewPageUid, -90);
+      });
+      els.previewRotateRightBtn.addEventListener('click', () => {
+        if (state.previewPageUid) rotatePage(state.previewPageUid, 90);
+      });
+      els.previewDeleteBtn.addEventListener('click', () => {
+        if (state.previewPageUid) deletePage(state.previewPageUid);
+      });
+
+      els.mergeDownloadBtn.addEventListener('click', () => exportMergedPdf(false));
+      els.shareMergeBtn.addEventListener('click', () => exportMergedPdf(true));
+
+      document.addEventListener('keydown', e => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Escape') {
+          closePreviewModal();
+          els.confirmModal.classList.remove('visible');
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          const activeTag = document.activeElement && document.activeElement.tagName;
+          if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+            e.preventDefault();
+            undo();
+          }
+        }
+      });
+
+      initTheme();
+      initPlatformUI();
+      render();
+    })();
+  </script>
+</body>
+</html>
