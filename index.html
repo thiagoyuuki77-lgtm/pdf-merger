@@ -30,6 +30,11 @@
       --color-on-primary: #FFFFFF;
       --color-primary-soft: #EFF6FF;
       --color-primary-border: #BFDBFE;
+      --color-duplex: #0F766E;
+      --color-duplex-hover: #115E59;
+      --color-on-duplex: #FFFFFF;
+      --color-duplex-soft: #F0FDFA;
+      --color-duplex-border: #99F6E4;
       --color-destructive: #DC2626;
       --color-destructive-hover: #B91C1C;
       --color-on-destructive: #FFFFFF;
@@ -45,11 +50,6 @@
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-5: 20px;
-      --space-6: 24px;
       --dur-fast: 120ms;
       --dur-base: 180ms;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -74,6 +74,11 @@
       --color-on-primary: #0B1120;
       --color-primary-soft: rgba(59, 130, 246, 0.16);
       --color-primary-border: rgba(96, 165, 250, 0.38);
+      --color-duplex: #14B8A6;
+      --color-duplex-hover: #2DD4BF;
+      --color-on-duplex: #042F2E;
+      --color-duplex-soft: rgba(20, 184, 166, 0.15);
+      --color-duplex-border: rgba(45, 212, 191, 0.38);
       --color-destructive: #F87171;
       --color-destructive-hover: #EF4444;
       --color-on-destructive: #0B1120;
@@ -94,7 +99,7 @@
     }
 
     html {
-      scroll-padding-bottom: 140px;
+      scroll-padding-bottom: 180px;
     }
 
     html, body {
@@ -109,13 +114,11 @@
       overflow-x: hidden;
     }
 
-    /* Accessible Focus Rings (WCAG 2.2 AA) */
     :focus-visible {
       outline: 2px solid var(--color-ring);
       outline-offset: 2px;
     }
 
-    /* Skip Link */
     .skip-link {
       position: absolute;
       left: -9999px;
@@ -212,10 +215,10 @@
     .main-container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 20px calc(16px + var(--safe-right)) calc(132px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      padding: 20px calc(16px + var(--safe-right)) calc(186px + var(--safe-bottom)) calc(16px + var(--safe-left));
     }
 
-    /* Dropzone / Upload Bar */
+    /* Dropzone */
     .upload-zone {
       background: var(--color-surface);
       border: 2px dashed var(--color-border-strong);
@@ -286,7 +289,7 @@
       gap: 10px;
     }
 
-    /* Buttons (touch-action: manipulation, min 44px touch targets) */
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -323,6 +326,15 @@
 
     .btn-primary:hover:not(:disabled) {
       background: var(--color-primary-hover);
+    }
+
+    .btn-primary.duplex-mode {
+      background: var(--color-duplex);
+      color: var(--color-on-duplex);
+    }
+
+    .btn-primary.duplex-mode:hover:not(:disabled) {
+      background: var(--color-duplex-hover);
     }
 
     .btn-secondary {
@@ -391,7 +403,7 @@
       color: var(--color-destructive);
     }
 
-    /* Workspace Toolbar */
+    /* Workspace */
     .workspace {
       margin-top: 20px;
       display: none;
@@ -407,7 +419,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .segmented-tabs {
@@ -443,6 +455,12 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .tab-btn.duplex-active {
+      background: var(--color-duplex);
+      color: var(--color-on-duplex);
+      box-shadow: var(--shadow-sm);
+    }
+
     .tab-count {
       font-size: 12px;
       padding: 1px 7px;
@@ -463,7 +481,44 @@
       gap: 8px;
     }
 
-    /* File Mode List */
+    /* Duplex Banner */
+    .duplex-banner {
+      background: var(--color-duplex-soft);
+      border: 1px solid var(--color-duplex-border);
+      color: var(--color-fg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .duplex-banner.visible {
+      display: flex;
+    }
+
+    .duplex-banner-icon {
+      color: var(--color-duplex);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .duplex-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-duplex-soft);
+      border: 1px solid var(--color-duplex-border);
+      color: var(--color-duplex);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* File List */
     .file-list {
       display: flex;
       flex-direction: column;
@@ -532,7 +587,7 @@
     }
 
     .file-meta {
-      margin-top: 2px;
+      margin-top: 3px;
       font-size: 12px;
       color: var(--color-muted-fg);
       display: flex;
@@ -548,7 +603,7 @@
       flex-shrink: 0;
     }
 
-    /* Page Mode Grid */
+    /* Page Grid */
     .page-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
@@ -564,6 +619,12 @@
       flex-direction: column;
       box-shadow: var(--shadow-sm);
       transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .page-card.auto-blank-card {
+      border: 2px dashed var(--color-duplex-border);
+      background: var(--color-duplex-soft);
+      box-shadow: none;
     }
 
     .page-card.dragging {
@@ -584,6 +645,11 @@
       gap: 6px;
       border-bottom: 1px solid var(--color-border);
       background: var(--color-surface);
+    }
+
+    .page-card.auto-blank-card .page-card-head {
+      background: transparent;
+      border-bottom-color: var(--color-duplex-border);
     }
 
     .page-num-pill {
@@ -619,6 +685,11 @@
       overflow: hidden;
     }
 
+    .page-card.auto-blank-card .page-thumb-btn {
+      background: transparent;
+      cursor: default;
+    }
+
     .page-thumb-btn img {
       max-width: 100%;
       max-height: 100%;
@@ -632,7 +703,8 @@
     .page-thumb-fallback {
       width: 105px;
       height: 148px;
-      background: var(--color-surface);
+      background: #FFFFFF;
+      color: #475569;
       border: 1px solid var(--color-border-strong);
       border-radius: 4px;
       box-shadow: var(--shadow-sm);
@@ -641,10 +713,29 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      color: var(--color-muted-fg);
       font-size: 12px;
       font-weight: 600;
+      text-align: center;
+      padding: 8px;
       transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .page-thumb-fallback.blank-sheet {
+      border-style: dashed;
+      border-color: #94A3B8;
+    }
+
+    .auto-blank-footer {
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-duplex);
+      text-align: center;
+      border-top: 1px dashed var(--color-duplex-border);
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .rotation-badge {
@@ -726,7 +817,7 @@
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--color-border);
       box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
-      padding: 12px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      padding: 10px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left));
       transform: translateY(100%);
       transition: transform var(--dur-base) var(--ease-out);
     }
@@ -735,9 +826,62 @@
       transform: translateY(0);
     }
 
-    .bottom-bar-inner {
+    .bottom-bar-stack {
       max-width: 1120px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .output-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .output-mode-tabs {
+      display: inline-flex;
+      background: var(--color-surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--color-border);
+      gap: 4px;
+    }
+
+    .output-mode-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--color-fg-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .output-mode-btn.active-normal {
+      background: var(--color-surface);
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .output-mode-btn.active-duplex {
+      background: var(--color-duplex);
+      color: var(--color-on-duplex);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bottom-bar-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -754,7 +898,7 @@
     }
 
     .output-stats {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--color-fg-secondary);
       white-space: nowrap;
@@ -859,7 +1003,7 @@
       transition: width var(--dur-base) var(--ease-out);
     }
 
-    /* Zoom Preview Modal */
+    /* Preview Modal */
     .preview-modal {
       position: fixed;
       inset: 0;
@@ -1020,7 +1164,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Visually hidden inputs */
     .sr-only-input {
       position: absolute;
       width: 1px;
@@ -1033,7 +1176,6 @@
       border: 0;
     }
 
-    /* Reduced Motion (WCAG / ui-ux-pro-max) */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1043,14 +1185,13 @@
       }
     }
 
-    /* Mobile Responsive (iPhone-first ergonomics) */
     @media (max-width: 640px) {
       .privacy-pill span {
         display: none;
       }
 
       .main-container {
-        padding: 14px calc(12px + var(--safe-right)) calc(168px + var(--safe-bottom)) calc(12px + var(--safe-left));
+        padding: 14px calc(12px + var(--safe-right)) calc(224px + var(--safe-bottom)) calc(12px + var(--safe-left));
       }
 
       .upload-zone {
@@ -1114,15 +1255,29 @@
         padding: 6px;
       }
 
+      .output-mode-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+
+      .output-mode-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .output-mode-btn {
+        justify-content: center;
+      }
+
       .bottom-bar-inner {
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
+        gap: 8px;
       }
 
       .output-meta {
         width: 100%;
-        justify-content: space-between;
       }
 
       .filename-wrap {
@@ -1164,7 +1319,7 @@
         </div>
         <div class="brand-text">
           <h1>PDF結合スタジオ</h1>
-          <p>結合・並び替え・回転・削除</p>
+          <p>結合・両面印刷用・並び替え・回転・削除</p>
         </div>
       </div>
 
@@ -1237,6 +1392,15 @@
         </div>
 
         <div class="toolbar-actions">
+          <button id="addBlankPageBtn" type="button" class="btn btn-ghost" title="手動で空白ページを1枚追加">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+            <span>空白追加</span>
+          </button>
           <button id="sortAscBtn" type="button" class="btn btn-ghost" title="ファイル名昇順に並び替え">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/>
@@ -1268,6 +1432,15 @@
         </div>
       </div>
 
+      <div id="duplexBanner" class="duplex-banner" role="status">
+        <svg class="duplex-banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="14" width="12" height="8" rx="1"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <path d="M6 9V3h12v6"/>
+        </svg>
+        <div id="duplexBannerText">両面印刷用モード：奇数ページで終わるファイルの後ろに、同じ用紙サイズの空白ページを自動挿入し、次のファイルが必ずオモテ面から始まるように結合します。</div>
+      </div>
+
       <div id="interleaveNotice" class="interleave-notice" role="status">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
@@ -1283,32 +1456,54 @@
   </main>
 
   <footer id="bottomBar" class="bottom-bar" aria-label="PDF出力操作">
-    <div class="bottom-bar-inner">
-      <div class="output-meta">
-        <div id="outputStats" class="output-stats" aria-live="polite">0ファイル · 0ページ</div>
-        <div class="filename-wrap">
-          <label for="outputFilename" class="sr-only-input">保存ファイル名</label>
-          <input id="outputFilename" class="filename-input" type="text" value="結合済みPDF" placeholder="ファイル名を入力">
-          <span class="filename-ext" aria-hidden="true">.pdf</span>
+    <div class="bottom-bar-stack">
+      <div class="output-mode-row">
+        <div class="output-mode-tabs" role="radiogroup" aria-label="結合モードの選択">
+          <button id="modeNormalBtn" type="button" class="output-mode-btn active-normal" role="radio" aria-checked="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span>通常結合</span>
+          </button>
+          <button id="modeDuplexBtn" type="button" class="output-mode-btn" role="radio" aria-checked="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="14" width="12" height="8" rx="1"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <path d="M6 9V3h12v6"/>
+            </svg>
+            <span>両面印刷用（自動空白）</span>
+          </button>
         </div>
+        <div id="outputStats" class="output-stats" aria-live="polite">0ファイル · 0ページ</div>
       </div>
-      <div class="output-buttons">
-        <button id="shareMergeBtn" type="button" class="btn btn-secondary" style="display:none;" title="iPhoneのファイルアプリに保存・共有">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-            <polyline points="16 6 12 2 8 6"/>
-            <line x1="12" y1="2" x2="12" y2="15"/>
-          </svg>
-          <span>ファイルに保存</span>
-        </button>
-        <button id="mergeDownloadBtn" type="button" class="btn btn-primary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          <span>PDFを結合して保存</span>
-        </button>
+
+      <div class="bottom-bar-inner">
+        <div class="output-meta">
+          <div class="filename-wrap">
+            <label for="outputFilename" class="sr-only-input">保存ファイル名</label>
+            <input id="outputFilename" class="filename-input" type="text" value="結合済みPDF" placeholder="ファイル名を入力">
+            <span class="filename-ext" aria-hidden="true">.pdf</span>
+          </div>
+        </div>
+        <div class="output-buttons">
+          <button id="shareMergeBtn" type="button" class="btn btn-secondary" style="display:none;" title="iPhoneのファイルアプリに保存・共有">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+            <span id="shareBtnLabel">ファイルに保存</span>
+          </button>
+          <button id="mergeDownloadBtn" type="button" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="mergeBtnLabel">PDFを結合して保存</span>
+          </button>
+        </div>
       </div>
     </div>
   </footer>
@@ -1324,7 +1519,7 @@
     </div>
   </div>
 
-  <!-- Page Zoom Preview Modal -->
+  <!-- Preview Modal -->
   <div id="previewModal" class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
     <div class="preview-dialog">
       <div class="preview-head">
@@ -1371,8 +1566,9 @@
       }
 
       const THEME_STORAGE_KEY = 'pdf_merger_theme_v1';
+      const A4_WIDTH = 595.28;
+      const A4_HEIGHT = 841.89;
 
-      // Accessible badge palette (high contrast in both light & dark modes)
       const TAG_COLORS = [
         { bg: '#DBEAFE', text: '#1E3A8A' },
         { bg: '#DCFCE7', text: '#14532D' },
@@ -1385,11 +1581,12 @@
       ];
 
       const state = {
-        mode: 'file',
+        mode: 'file', // 'file' | 'page'
+        outputMode: 'normal', // 'normal' | 'duplex'
         isBusy: false,
-        files: new Map(),
+        files: new Map(), // fileId -> { id, name, size, bytes, totalPages, color, pdfjsDoc }
         fileOrder: [],
-        pages: [],
+        pages: [], // { uid, fileId (null if manual blank), isBlank, originalPageIndex, rotation, thumbUrl, width, height }
         history: [],
         nextFileSeq: 1,
         nextPageSeq: 1,
@@ -1426,18 +1623,25 @@
         tabPageMode: document.getElementById('tabPageMode'),
         fileCountBadge: document.getElementById('fileCountBadge'),
         pageCountBadge: document.getElementById('pageCountBadge'),
+        addBlankPageBtn: document.getElementById('addBlankPageBtn'),
         sortAscBtn: document.getElementById('sortAscBtn'),
         rotateAllBtn: document.getElementById('rotateAllBtn'),
         undoBtn: document.getElementById('undoBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
+        duplexBanner: document.getElementById('duplexBanner'),
+        duplexBannerText: document.getElementById('duplexBannerText'),
         interleaveNotice: document.getElementById('interleaveNotice'),
         fileListView: document.getElementById('fileListView'),
         pageGridView: document.getElementById('pageGridView'),
         bottomBar: document.getElementById('bottomBar'),
+        modeNormalBtn: document.getElementById('modeNormalBtn'),
+        modeDuplexBtn: document.getElementById('modeDuplexBtn'),
         outputStats: document.getElementById('outputStats'),
         outputFilename: document.getElementById('outputFilename'),
         shareMergeBtn: document.getElementById('shareMergeBtn'),
+        shareBtnLabel: document.getElementById('shareBtnLabel'),
         mergeDownloadBtn: document.getElementById('mergeDownloadBtn'),
+        mergeBtnLabel: document.getElementById('mergeBtnLabel'),
         progressOverlay: document.getElementById('progressOverlay'),
         progressTitle: document.getElementById('progressTitle'),
         progressSub: document.getElementById('progressSub'),
@@ -1482,12 +1686,16 @@
         }
       }
 
-      function initPlatformUI() {
+      function getDefaultBaseFilename() {
         const now = new Date();
         const yyyy = now.getFullYear();
         const mm = String(now.getMonth() + 1).padStart(2, '0');
         const dd = String(now.getDate()).padStart(2, '0');
-        els.outputFilename.value = `結合済み_${yyyy}${mm}${dd}`;
+        return `結合済み_${yyyy}${mm}${dd}`;
+      }
+
+      function initPlatformUI() {
+        els.outputFilename.value = getDefaultBaseFilename();
 
         if (isIOS) {
           els.selectFilesLabel.textContent = '「ファイル」からPDFを選択';
@@ -1496,7 +1704,6 @@
         }
         if (isIOS && canShareFiles) {
           els.shareMergeBtn.style.display = 'inline-flex';
-          els.mergeDownloadBtn.querySelector('span').textContent = 'ダウンロード';
         }
       }
 
@@ -1564,6 +1771,7 @@
         const seen = new Set();
         let lastFileId = null;
         for (const p of state.pages) {
+          if (p.isBlank || !p.fileId) continue;
           if (p.fileId !== lastFileId) {
             if (seen.has(p.fileId)) return true;
             seen.add(p.fileId);
@@ -1574,8 +1782,48 @@
       }
 
       function getActiveFileIds() {
-        const activeSet = new Set(state.pages.map(p => p.fileId));
+        const activeSet = new Set(state.pages.filter(p => !p.isBlank && p.fileId).map(p => p.fileId));
         return state.fileOrder.filter(id => activeSet.has(id));
+      }
+
+      /**
+       * Build the exact output page sequence, inserting automatic blank pages
+       * before each new source file whenever outputMode === 'duplex' and the
+       * preceding output page count is odd (guaranteeing every file starts on a front/odd page).
+       */
+      function buildOutputPlan() {
+        const plan = []; // entries: { type: 'page', page, pageIndex } | { type: 'auto-blank', afterFileId, width, height }
+        const autoBlankAfterFiles = new Set();
+        let lastSourceFileId = null;
+        let lastDimensions = { width: A4_WIDTH, height: A4_HEIGHT };
+
+        state.pages.forEach((p, idx) => {
+          if (state.outputMode === 'duplex' && !p.isBlank && p.fileId) {
+            if (lastSourceFileId !== null && p.fileId !== lastSourceFileId && plan.length % 2 === 1) {
+              plan.push({
+                type: 'auto-blank',
+                afterFileId: lastSourceFileId,
+                width: lastDimensions.width,
+                height: lastDimensions.height
+              });
+              autoBlankAfterFiles.add(lastSourceFileId);
+            }
+          }
+
+          plan.push({ type: 'page', page: p, pageIndex: idx });
+
+          const rotatedOdd = p.rotation === 90 || p.rotation === 270;
+          const w = p.width || A4_WIDTH;
+          const h = p.height || A4_HEIGHT;
+          lastDimensions = rotatedOdd ? { width: h, height: w } : { width: w, height: h };
+
+          if (!p.isBlank && p.fileId) {
+            lastSourceFileId = p.fileId;
+          }
+        });
+
+        const autoBlankCount = plan.filter(x => x.type === 'auto-blank').length;
+        return { plan, autoBlankCount, autoBlankAfterFiles };
       }
 
       async function handleIncomingFiles(fileList) {
@@ -1612,6 +1860,7 @@
             const bytes = new Uint8Array(arrayBuffer);
             const pdfLibDoc = await window.PDFLib.PDFDocument.load(bytes, { ignoreEncryption: false });
             const totalPages = pdfLibDoc.getPageCount();
+            const libPages = pdfLibDoc.getPages();
 
             let pdfjsDoc = null;
             if (window.pdfjsLib) {
@@ -1638,12 +1887,18 @@
             state.fileOrder.push(fileId);
 
             for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+              const size = libPages[pIdx].getSize();
+              const rot = (libPages[pIdx].getRotation().angle || 0) % 360;
+              const swap = rot === 90 || rot === 270;
               const pageObj = {
                 uid: `p_${state.nextPageSeq++}`,
                 fileId,
+                isBlank: false,
                 originalPageIndex: pIdx,
                 rotation: 0,
-                thumbUrl: null
+                thumbUrl: null,
+                width: swap ? size.height : size.width,
+                height: swap ? size.width : size.height
               };
               state.pages.push(pageObj);
               newlyAddedPages.push(pageObj);
@@ -1667,8 +1922,29 @@
         }
       }
 
+      function addManualBlankPage() {
+        pushHistory();
+        const lastPage = state.pages[state.pages.length - 1];
+        const width = lastPage && lastPage.width ? lastPage.width : A4_WIDTH;
+        const height = lastPage && lastPage.height ? lastPage.height : A4_HEIGHT;
+        state.pages.push({
+          uid: `p_${state.nextPageSeq++}`,
+          fileId: null,
+          isBlank: true,
+          originalPageIndex: -1,
+          rotation: 0,
+          thumbUrl: null,
+          width,
+          height
+        });
+        state.mode = 'page';
+        render();
+        showToast('空白ページを末尾に追加しました（1ページ単位で好きな位置へ移動できます）', 'success');
+      }
+
       async function renderThumbnailsAsync(pageItems) {
         for (const item of pageItems) {
+          if (item.isBlank || !item.fileId) continue;
           const fileEntry = state.files.get(item.fileId);
           if (!fileEntry || !fileEntry.pdfjsDoc || item.thumbUrl) continue;
           try {
@@ -1699,6 +1975,13 @@
       }
 
       async function renderHighResPreview(pageItem) {
+        if (pageItem.isBlank) {
+          els.previewTitle.textContent = '空白ページ（手動追加）';
+          const rotatedOdd = pageItem.rotation === 90 || pageItem.rotation === 270;
+          const orient = rotatedOdd ? '横向き' : '縦向き';
+          els.previewBody.innerHTML = `<div class="page-thumb-fallback blank-sheet" style="width:200px;height:280px;transform:rotate(${pageItem.rotation}deg)"><span>空白ページ</span><span>${orient} (${pageItem.rotation}°)</span></div>`;
+          return;
+        }
         const fileEntry = state.files.get(pageItem.fileId);
         if (!fileEntry) return;
         els.previewTitle.textContent = `${fileEntry.name} — 元ページ ${pageItem.originalPageIndex + 1}`;
@@ -1729,12 +2012,17 @@
 
       function rebuildPagesFromFileOrder(orderedFileIds) {
         const grouped = new Map();
+        const manualBlanks = [];
         for (const id of orderedFileIds) grouped.set(id, []);
         for (const p of state.pages) {
-          if (grouped.has(p.fileId)) grouped.get(p.fileId).push(p);
+          if (p.isBlank || !p.fileId) {
+            manualBlanks.push(p);
+          } else if (grouped.has(p.fileId)) {
+            grouped.get(p.fileId).push(p);
+          }
         }
         state.fileOrder = [...orderedFileIds];
-        state.pages = orderedFileIds.flatMap(id => grouped.get(id) || []);
+        state.pages = [...orderedFileIds.flatMap(id => grouped.get(id) || []), ...manualBlanks];
       }
 
       function moveFileBlock(fileIndex, direction) {
@@ -1815,7 +2103,11 @@
         render();
         if (state.previewPageUid === uid) {
           const img = document.getElementById('previewModalImg');
-          if (img) img.style.transform = `rotate(${p.rotation}deg)`;
+          if (img) {
+            img.style.transform = `rotate(${p.rotation}deg)`;
+          } else {
+            renderHighResPreview(p);
+          }
         }
       }
 
@@ -1845,6 +2137,24 @@
         showToast('すべてのデータを消去しました');
       }
 
+      function setOutputMode(nextMode) {
+        if (state.outputMode === nextMode) return;
+        state.outputMode = nextMode;
+
+        // Gently sync default suffix if user hasn't customized away from default pattern
+        const val = els.outputFilename.value.trim();
+        if (nextMode === 'duplex') {
+          if (val && !val.endsWith('_両面印刷用')) {
+            els.outputFilename.value = `${val}_両面印刷用`;
+          }
+        } else {
+          if (val.endsWith('_両面印刷用')) {
+            els.outputFilename.value = val.slice(0, -'_両面印刷用'.length);
+          }
+        }
+        render();
+      }
+
       function openPreviewModal(uid) {
         const pageItem = state.pages.find(p => p.uid === uid);
         if (!pageItem) return;
@@ -1870,6 +2180,8 @@
       function render() {
         const activeFileIds = getActiveFileIds();
         const hasContent = state.pages.length > 0;
+        const { plan, autoBlankCount, autoBlankAfterFiles } = buildOutputPlan();
+        const isDuplex = state.outputMode === 'duplex';
 
         els.uploadZone.classList.toggle('compact', hasContent);
         els.uploadTitle.textContent = hasContent ? 'さらにPDFを追加' : '結合・編集したいPDFを選択';
@@ -1877,8 +2189,11 @@
         els.bottomBar.classList.toggle('visible', hasContent);
 
         els.fileCountBadge.textContent = String(activeFileIds.length);
-        els.pageCountBadge.textContent = String(state.pages.length);
-        els.outputStats.textContent = `${activeFileIds.length}ファイル · 合計${state.pages.length}ページ`;
+        els.pageCountBadge.textContent = String(plan.length);
+
+        const blankSuffix = isDuplex ? `（自動空白 +${autoBlankCount}）` : '';
+        els.outputStats.textContent = `${activeFileIds.length}ファイル · 合計${plan.length}ページ${blankSuffix}`;
+
         els.undoBtn.disabled = state.history.length === 0;
         els.sortAscBtn.style.display = state.mode === 'file' ? 'inline-flex' : 'none';
 
@@ -1887,27 +2202,49 @@
         els.tabPageMode.classList.toggle('active', state.mode === 'page');
         els.tabPageMode.setAttribute('aria-selected', state.mode === 'page' ? 'true' : 'false');
 
+        // Output Mode Switch UI
+        els.modeNormalBtn.classList.toggle('active-normal', !isDuplex);
+        els.modeNormalBtn.setAttribute('aria-checked', !isDuplex ? 'true' : 'false');
+        els.modeDuplexBtn.classList.toggle('active-duplex', isDuplex);
+        els.modeDuplexBtn.setAttribute('aria-checked', isDuplex ? 'true' : 'false');
+
+        els.mergeDownloadBtn.classList.toggle('duplex-mode', isDuplex);
+        if (isIOS && canShareFiles) {
+          els.mergeBtnLabel.textContent = isDuplex ? '両面用をDL' : 'ダウンロード';
+          els.shareBtnLabel.textContent = isDuplex ? '両面用を保存' : 'ファイルに保存';
+        } else {
+          els.mergeBtnLabel.textContent = isDuplex ? '両面印刷用PDFを保存' : 'PDFを結合して保存';
+        }
+
+        els.duplexBanner.classList.toggle('visible', hasContent && isDuplex);
+        if (hasContent && isDuplex) {
+          els.duplexBannerText.textContent = autoBlankCount > 0
+            ? `両面印刷用モード：奇数ページで終わるファイルの後ろに ${autoBlankCount} 枚の空白ページを自動挿入します。すべてのファイルが必ずオモテ面（奇数ページ目）から始まります。`
+            : '両面印刷用モード：現在の並び順では、すでにすべてのファイルがオモテ面（奇数ページ目）から始まるため、追加の空白ページは不要です。';
+        }
+
         const interleaved = hasContent && state.mode === 'file' && arePagesInterleaved();
         els.interleaveNotice.classList.toggle('visible', interleaved);
 
         if (state.mode === 'file') {
           els.fileListView.style.display = 'flex';
           els.pageGridView.style.display = 'none';
-          renderFileList(activeFileIds);
+          renderFileList(activeFileIds, isDuplex, autoBlankAfterFiles);
         } else {
           els.fileListView.style.display = 'none';
           els.pageGridView.style.display = 'grid';
-          renderPageGrid();
+          renderPageGrid(plan);
         }
       }
 
-      function renderFileList(activeFileIds) {
+      function renderFileList(activeFileIds, isDuplex, autoBlankAfterFiles) {
         els.fileListView.innerHTML = '';
         activeFileIds.forEach((fileId, idx) => {
           const f = state.files.get(fileId);
           if (!f) return;
           const activePages = state.pages.filter(p => p.fileId === fileId);
           const rotatedCount = activePages.filter(p => p.rotation !== 0).length;
+          const getsAutoBlank = isDuplex && autoBlankAfterFiles.has(fileId);
 
           const card = document.createElement('div');
           card.className = 'file-card';
@@ -1930,6 +2267,7 @@
                 <span aria-hidden="true">·</span>
                 <span>${formatBytes(f.size)}</span>
                 ${rotatedCount > 0 ? `<span>· 回転あり</span>` : ''}
+                ${getsAutoBlank ? `<span class="duplex-pill">末尾に空白 +1（両面用）</span>` : ''}
               </div>
             </div>
             <div class="file-actions">
@@ -1980,45 +2318,81 @@
         });
       }
 
-      function renderPageGrid() {
+      function renderPageGrid(plan) {
         els.pageGridView.innerHTML = '';
-        state.pages.forEach((p, idx) => {
-          const f = state.files.get(p.fileId);
-          if (!f) return;
+        plan.forEach((entry, outIdx) => {
+          const outNum = outIdx + 1;
 
+          if (entry.type === 'auto-blank') {
+            const card = document.createElement('div');
+            card.className = 'page-card auto-blank-card';
+            card.innerHTML = `
+              <div class="page-card-head">
+                <span class="page-num-pill">#${outNum}</span>
+                <span class="duplex-pill">両面用（自動）</span>
+              </div>
+              <div class="page-thumb-btn" aria-hidden="true">
+                <div class="page-thumb-fallback blank-sheet">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>
+                  <span>自動空白</span>
+                </div>
+              </div>
+              <div class="auto-blank-footer">次のファイルをオモテ面開始にする空白</div>
+            `;
+            els.pageGridView.appendChild(card);
+            return;
+          }
+
+          const p = entry.page;
+          const idx = entry.pageIndex;
           const card = document.createElement('div');
           card.className = 'page-card';
           card.draggable = true;
           card.dataset.pageIndex = String(idx);
 
-          const shortName = f.name.replace(/\.pdf$/i, '');
-          const thumbHtml = p.thumbUrl
-            ? `<img src="${p.thumbUrl}" data-thumb-uid="${p.uid}" alt="${escapeHtml(f.name)} の ${p.originalPageIndex + 1} ページ目" style="transform:rotate(${p.rotation}deg)">`
-            : `<div class="page-thumb-fallback" style="transform:rotate(${p.rotation}deg)">
-                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                 <span>P.${p.originalPageIndex + 1}</span>
-               </div>`;
+          let tagHtml = '';
+          let thumbHtml = '';
+          let previewAria = `ページ ${outNum} を拡大プレビュー`;
+
+          if (p.isBlank) {
+            tagHtml = `<span class="page-source-tag" style="background:var(--color-surface-subtle);color:var(--color-fg-secondary);">空白ページ</span>`;
+            thumbHtml = `<div class="page-thumb-fallback blank-sheet" style="transform:rotate(${p.rotation}deg)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>
+              <span>空白</span>
+            </div>`;
+          } else {
+            const f = state.files.get(p.fileId);
+            if (!f) return;
+            const shortName = f.name.replace(/\.pdf$/i, '');
+            tagHtml = `<span class="page-source-tag" style="background:${f.color.bg};color:${f.color.text};" title="${escapeHtml(f.name)} (P.${p.originalPageIndex + 1})">${escapeHtml(shortName)} · P${p.originalPageIndex + 1}</span>`;
+            thumbHtml = p.thumbUrl
+              ? `<img src="${p.thumbUrl}" data-thumb-uid="${p.uid}" alt="${escapeHtml(f.name)} の ${p.originalPageIndex + 1} ページ目" style="transform:rotate(${p.rotation}deg)">`
+              : `<div class="page-thumb-fallback" style="transform:rotate(${p.rotation}deg)">
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                   <span>P.${p.originalPageIndex + 1}</span>
+                 </div>`;
+          }
 
           card.innerHTML = `
             <div class="page-card-head">
-              <span class="page-num-pill">#${idx + 1}</span>
-              <span class="page-source-tag" style="background:${f.color.bg};color:${f.color.text};" title="${escapeHtml(f.name)} (P.${p.originalPageIndex + 1})">${escapeHtml(shortName)} · P${p.originalPageIndex + 1}</span>
+              <span class="page-num-pill">#${outNum}</span>
+              ${tagHtml}
             </div>
-            <button type="button" class="page-thumb-btn" data-thumb-wrap="${p.uid}" aria-label="ページ ${idx + 1} を拡大プレビュー">
+            <button type="button" class="page-thumb-btn" data-thumb-wrap="${p.uid}" aria-label="${previewAria}">
               ${thumbHtml}
               ${p.rotation !== 0 ? `<span class="rotation-badge">${p.rotation}°</span>` : ''}
             </button>
             <div class="page-card-controls">
-              <button type="button" class="page-ctrl-btn" data-action="prev" ${idx === 0 ? 'disabled' : ''} title="前へ移動" aria-label="ページ ${idx + 1} を前へ移動">
+              <button type="button" class="page-ctrl-btn" data-action="prev" ${idx === 0 ? 'disabled' : ''} title="前へ移動" aria-label="ページ ${outNum} を前へ移動">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <button type="button" class="page-ctrl-btn" data-action="next" ${idx === state.pages.length - 1 ? 'disabled' : ''} title="後ろへ移動" aria-label="ページ ${idx + 1} を後ろへ移動">
+              <button type="button" class="page-ctrl-btn" data-action="next" ${idx === state.pages.length - 1 ? 'disabled' : ''} title="後ろへ移動" aria-label="ページ ${outNum} を後ろへ移動">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
-              <button type="button" class="page-ctrl-btn" data-action="rotate" title="90°右回転" aria-label="ページ ${idx + 1} を90度右回転">
+              <button type="button" class="page-ctrl-btn" data-action="rotate" title="90°右回転" aria-label="ページ ${outNum} を90度右回転">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
               </button>
-              <button type="button" class="page-ctrl-btn danger" data-action="delete" title="このページを削除" aria-label="ページ ${idx + 1} を削除">
+              <button type="button" class="page-ctrl-btn danger" data-action="delete" title="このページを削除" aria-label="ページ ${outNum} を削除">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               </button>
             </div>
@@ -2061,22 +2435,38 @@
         const { PDFDocument, degrees } = window.PDFLib;
         const mergedPdf = await PDFDocument.create();
         const loadedDocs = new Map();
+        const { plan } = buildOutputPlan();
 
-        const neededFileIds = [...new Set(state.pages.map(p => p.fileId))];
+        const neededFileIds = [...new Set(state.pages.filter(p => !p.isBlank && p.fileId).map(p => p.fileId))];
         for (let i = 0; i < neededFileIds.length; i++) {
           const fileId = neededFileIds[i];
           const entry = state.files.get(fileId);
-          showProgress('PDFを結合中', `ソースを読み込み中 (${i + 1} / ${neededFileIds.length})`, Math.round((i / neededFileIds.length) * 35) + 5);
+          showProgress('PDFを結合中', `ソースを読み込み中 (${i + 1} / ${neededFileIds.length})`, Math.round((i / Math.max(neededFileIds.length, 1)) * 35) + 5);
           const doc = await PDFDocument.load(entry.bytes);
           loadedDocs.set(fileId, doc);
         }
 
-        const total = state.pages.length;
+        const total = plan.length;
         for (let i = 0; i < total; i++) {
-          const item = state.pages[i];
+          const entry = plan[i];
           if (i % 4 === 0 || i === total - 1) {
             showProgress('PDFを結合中', `ページ処理中 (${i + 1} / ${total})`, 40 + Math.round(((i + 1) / total) * 50));
           }
+
+          if (entry.type === 'auto-blank') {
+            mergedPdf.addPage([entry.width || A4_WIDTH, entry.height || A4_HEIGHT]);
+            continue;
+          }
+
+          const item = entry.page;
+          if (item.isBlank) {
+            const rotatedOdd = item.rotation === 90 || item.rotation === 270;
+            const w = item.width || A4_WIDTH;
+            const h = item.height || A4_HEIGHT;
+            mergedPdf.addPage(rotatedOdd ? [h, w] : [w, h]);
+            continue;
+          }
+
           const srcDoc = loadedDocs.get(item.fileId);
           const [copiedPage] = await mergedPdf.copyPages(srcDoc, [item.originalPageIndex]);
           if (item.rotation !== 0) {
@@ -2187,9 +2577,13 @@
         render();
       });
 
+      els.addBlankPageBtn.addEventListener('click', addManualBlankPage);
       els.sortAscBtn.addEventListener('click', sortFilesByName);
       els.rotateAllBtn.addEventListener('click', rotateAllPages);
       els.undoBtn.addEventListener('click', undo);
+
+      els.modeNormalBtn.addEventListener('click', () => setOutputMode('normal'));
+      els.modeDuplexBtn.addEventListener('click', () => setOutputMode('duplex'));
 
       els.clearAllBtn.addEventListener('click', () => {
         if (state.pages.length === 0) return;
